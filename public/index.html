@@ -8,176 +8,423 @@
   <link rel="icon" type="image/jpeg" href="85751209.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css">
-  <script>document.documentElement.classList.add('js');</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
-</head>
-<body id="top">
+  <style>
+    :root {
+      --bg: #070707; --fg: #f4f4f2; --dim: #8a8a87; --faint: #3a3a38; --line: #1e1e1d; --card: #0e0e0d;
+      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+      --ease: cubic-bezier(.16, 1, .3, 1);
+    }
+    * { box-sizing: border-box; }
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    }
+    ::selection { background: var(--fg); color: var(--bg); }
+    a { color: inherit; text-decoration: none; }
+    em { font-family: var(--serif); font-style: italic; font-weight: 400; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
 
-<header class="nav">
-  <div class="container">
-    <a class="wordmark" href="#top">toastx</a>
-    <ul class="nav-links">
-      <li><a href="#projects">Work</a></li>
-      <li><a href="#experience">About</a></li>
-      <li><a href="#open-source">Open source</a></li>
-      <li><a href="#achievements">Awards</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-    <a class="btn btn--small" href="mailto:toastx.sol@gmail.com">Email me</a>
+    /* film grain */
+    body::before {
+      content: ""; position: fixed; inset: -50%; z-index: 100; pointer-events: none; opacity: .06;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grain 1s steps(4) infinite;
+    }
+    @keyframes grain { 0%{transform:translate(0,0)} 25%{transform:translate(-3%,2%)} 50%{transform:translate(2%,-3%)} 75%{transform:translate(-2%,-1%)} }
+
+    /* scroll progress */
+    .progress { position: fixed; top: 0; left: 0; height: 2px; width: 100%; background: var(--fg); transform-origin: 0 50%; transform: scaleX(0); z-index: 60; }
+
+    /* nav */
+    nav {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 50;
+      display: flex; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(10,10,10,.7); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      font: 500 13px var(--sans); white-space: nowrap;
+    }
+    nav a { padding: 7px 14px; border-radius: 999px; color: var(--dim); transition: color .3s, background .3s; }
+    nav a:hover, nav a.active { color: var(--fg); background: #1a1a19; }
+    nav a.home { color: var(--fg); font-family: var(--serif); font-style: italic; font-size: 17px; padding: 4px 14px; }
+
+    /* hero */
+    header { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; position: relative; padding: 120px 0 80px; }
+    header::after { /* faint grid */
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 64px 64px; mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 70%);
+    }
+    .status { display: inline-flex; align-items: center; gap: 10px; font: 400 13px var(--mono); color: var(--dim); margin-bottom: 36px; }
+    .status a { color: var(--fg); border-bottom: 1px solid var(--faint); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fg); position: relative; }
+    .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--fg); animation: ping 2s var(--ease) infinite; }
+    @keyframes ping { 0% { transform: scale(1); opacity: .7 } 100% { transform: scale(3); opacity: 0 } }
+
+    h1 { font: 400 clamp(56px, 11vw, 148px)/.92 var(--serif); letter-spacing: -.02em; margin: 0; }
+    h1 .line { display: block; overflow: hidden; padding-bottom: .06em; }
+    h1 .line > span { display: inline-block; transform: translateY(110%); animation: rise 1.2s var(--ease) forwards; }
+    h1 .line:nth-child(2) > span { animation-delay: .12s; color: var(--dim); }
+    @keyframes rise { to { transform: none; } }
+    .lead { font: 300 clamp(18px, 2vw, 22px)/1.5 var(--sans); color: var(--dim); max-width: 620px; margin: 36px 0 40px; }
+    .lead strong { color: var(--fg); font-weight: 400; }
+    .fade-in { opacity: 0; animation: fade 1s var(--ease) forwards; }
+    .d1 { animation-delay: .5s } .d2 { animation-delay: .65s } .d3 { animation-delay: .8s }
+    @keyframes fade { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+
+    .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 22px; border: 1px solid var(--faint); border-radius: 999px; font: 500 14px var(--sans);
+      transition: border-color .4s, color .4s;
+    }
+    .btn::before { content: ""; position: absolute; inset: 0; background: var(--fg); transform: translateY(101%); transition: transform .5s var(--ease); z-index: -1; }
+    .btn:hover { color: var(--bg); border-color: var(--fg); }
+    .btn:hover::before { transform: none; }
+    .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+    .btn.primary::before { background: var(--bg); }
+    .btn.primary:hover { color: var(--fg); }
+    .btn .arr { transition: transform .4s var(--ease); }
+    .btn:hover .arr { transform: translate(3px, -3px); }
+
+    .scroll-hint { position: absolute; bottom: 32px; left: 28px; font: 400 12px var(--mono); color: var(--dim); display: flex; align-items: center; gap: 12px; }
+    .scroll-hint i { width: 1px; height: 40px; background: var(--faint); position: relative; overflow: hidden; }
+    .scroll-hint i::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--fg); animation: drip 2s var(--ease) infinite; }
+    @keyframes drip { to { top: 100%; } }
+
+    /* stats */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stat { padding: 36px 24px; border-left: 1px solid var(--line); }
+    .stat:first-child { border-left: 0; padding-left: 0; }
+    .stat b { display: block; font: 400 clamp(40px, 5vw, 64px)/1 var(--serif); }
+    .stat span { font: 400 12px var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
+
+    /* marquee */
+    .marquee { overflow: hidden; border-bottom: 1px solid var(--line); padding: 22px 0; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+    .marquee div { display: flex; width: max-content; animation: slide 40s linear infinite; }
+    .marquee span { font: 400 28px var(--serif); font-style: italic; color: var(--dim); padding: 0 28px; display: flex; align-items: center; gap: 56px; }
+    .marquee span::after { content: "✦"; font-style: normal; font-size: 14px; color: var(--faint); }
+    @keyframes slide { to { transform: translateX(-50%); } }
+
+    /* sections */
+    section { padding: 140px 0 40px; }
+    .head { display: flex; align-items: baseline; gap: 20px; margin-bottom: 64px; }
+    .head small { font: 400 13px var(--mono); color: var(--dim); }
+    h2 { font: 400 clamp(44px, 6vw, 80px)/1 var(--serif); letter-spacing: -.01em; margin: 0; }
+    h3 { font: 500 20px/1.3 var(--sans); margin: 0; letter-spacing: -.01em; }
+    .meta { font: 400 13px var(--mono); color: var(--dim); }
+
+    /* reveal on scroll */
+    .reveal { opacity: 0; transform: translateY(40px); filter: blur(6px); transition: opacity 1s var(--ease), transform 1s var(--ease), filter 1s var(--ease); transition-delay: var(--d, 0s); }
+    .reveal.in { opacity: 1; transform: none; filter: none; }
+
+    /* timeline */
+    .timeline { position: relative; padding-left: 40px; }
+    .timeline::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 0; width: 1px; background: var(--line); }
+    .timeline .fill { position: absolute; left: 0; top: 8px; width: 1px; height: calc(100% - 8px); background: var(--fg); transform-origin: top; transform: scaleY(0); }
+    .job { position: relative; padding-bottom: 72px; }
+    .job::before { content: ""; position: absolute; left: -44.5px; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 1px solid var(--fg); }
+    .job .row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: baseline; }
+    .job .role { color: var(--dim); font-weight: 300; }
+    ul { list-style: none; margin: 20px 0 0; padding: 0; max-width: 780px; }
+    li { position: relative; padding-left: 22px; margin: 10px 0; color: #cfcfcc; font-weight: 300; }
+    li::before { content: "—"; position: absolute; left: 0; color: var(--faint); }
+    li a { border-bottom: 1px solid var(--faint); transition: border-color .3s; }
+    li a:hover { border-color: var(--fg); }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .tags span { font: 400 12px var(--mono); color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+
+    /* projects */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .card {
+      position: relative; border: 1px solid var(--line); border-radius: 20px; padding: 32px; background: var(--card);
+      overflow: hidden; display: flex; flex-direction: column; min-height: 280px;
+      transition: border-color .5s, transform .6s var(--ease);
+    }
+    .card::before { /* cursor spotlight */
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
+      background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,.07), transparent 60%);
+    }
+    .card:hover { border-color: var(--faint); transform: translateY(-4px); }
+    .card:hover::before { opacity: 1; }
+    .card .num { font: 400 13px var(--mono); color: var(--faint); }
+    .card h3 { font: 400 36px/1.05 var(--serif); margin: 18px 0 6px; }
+    .card p { color: var(--dim); font-weight: 300; margin: 14px 0 0; flex: 1; }
+    .card .links { display: flex; gap: 20px; margin-top: 24px; font: 500 13px var(--mono); }
+    .card .links a { border-bottom: 1px solid var(--faint); padding-bottom: 2px; transition: border-color .3s; }
+    .card .links a:hover { border-color: var(--fg); }
+    .card.featured { grid-column: 1 / -1; min-height: 340px; }
+    .card.featured h3 { font-size: clamp(44px, 6vw, 72px); }
+    .card.featured p { max-width: 720px; font-size: 17px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; font: 400 12px var(--mono); color: var(--fg); border: 1px solid var(--faint); border-radius: 999px; padding: 4px 12px; width: fit-content; }
+    .pill .dot { width: 6px; height: 6px; }
+
+    /* open source + achievements as list rows */
+    .rows { border-top: 1px solid var(--line); }
+    .rowx { display: grid; grid-template-columns: 220px 1fr auto; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--line); align-items: baseline; transition: padding .5s var(--ease); }
+    .rowx:hover { padding-left: 12px; }
+    .rowx h3 { font: 400 28px/1.1 var(--serif); }
+    .rowx p { margin: 0; color: #cfcfcc; font-weight: 300; }
+    .rowx p a { border-bottom: 1px solid var(--faint); }
+
+
+    /* contact */
+    .contact { padding: 180px 0 60px; text-align: center; }
+    .contact .meta { display: block; margin-bottom: 28px; }
+    .big { font: 400 clamp(56px, 12vw, 168px)/.95 var(--serif); letter-spacing: -.02em; margin: 0; }
+    .big em { color: var(--dim); }
+    .mail { display: inline-block; margin-top: 44px; font: 300 clamp(20px, 3vw, 32px) var(--sans); border-bottom: 1px solid var(--faint); padding-bottom: 6px; transition: border-color .4s; }
+    .mail:hover { border-color: var(--fg); }
+    .socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 28px; margin-top: 48px; font: 400 13px var(--mono); color: var(--dim); }
+    .socials a:hover { color: var(--fg); }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 760px) {
+      nav a:not(.home):not([href="#contact"]):not([href="#projects"]) { display: none; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stat { padding: 24px 16px; } .stat:nth-child(3) { border-left: 0; padding-left: 0; }
+      .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .grid { grid-template-columns: 1fr; }
+      .rowx { grid-template-columns: 1fr; gap: 6px; }
+      .card { padding: 24px; }
+      section { padding-top: 100px; }
+      .scroll-hint { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      h1 .line > span, .fade-in, .reveal { opacity: 1; transform: none; filter: none; }
+    }
+    h1 .sub { font-size: .42em; margin-top: .15em; }
+    .bio { font: 300 16px/1.7 var(--sans); color: var(--dim); max-width: 560px; margin: -16px 0 40px; }
+    .one { color: #cfcfcc; font-weight: 300; margin: 10px 0 0; max-width: 640px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .chips b { font: 400 13px var(--mono); border: 1px solid var(--faint); border-radius: 999px; padding: 5px 14px; }
+  </style>
+</head>
+
+<body>
+
+<div class="progress"></div>
+
+<nav>
+  <a class="home" href="#top">t.</a>
+  <a href="#experience">Work</a>
+  <a href="#projects">Projects</a>
+  <a href="#open-source">Open Source</a>
+  <a href="#achievements">Awards</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<header id="top" class="wrap">
+  <div class="status fade-in"><span class="dot"></span>Available for work · building <a href="#projects">Panic at the Program</a></div>
+  <h1>
+    <span class="line"><span>TOASTX</span></span>
+    <span class="line sub"><span><em>Rust &amp; Solana</em> Developer</span></span>
+  </h1>
+  <p class="lead fade-in d1">I build things that move money on Solana, and tools that tell you <strong>why</strong> a transaction failed.</p>
+  <p class="bio fade-in d1">Hey, I'm Toastx from India. I've spent the last two years shipping on Solana: a voice assistant 500+ people used to trade, a debugger for failed transactions, and six hackathon wins along the way. If you're building something on-chain, I'd love to help.</p>
+  <div class="buttons fade-in d2">
+    <a class="btn primary" href="toastx_resume.pdf">Résumé <span class="arr">↗</span></a>
+    <a class="btn" href="https://github.com/toastx">GitHub <span class="arr">↗</span></a>
+    <a class="btn" href="mailto:toastx.sol@gmail.com">Email <span class="arr">↗</span></a>
   </div>
+  <div class="scroll-hint fade-in d3"><i></i>scroll</div>
 </header>
 
-<main>
+<div class="wrap">
+  <div class="stats">
+    <div class="stat reveal"><b data-count="500" data-suffix="+">0</b><span>Users onboarded</span></div>
+    <div class="stat reveal" style="--d:.1s"><b data-count="2500" data-suffix="+">0</b><span>crates.io downloads</span></div>
+    <div class="stat reveal" style="--d:.2s"><b data-count="6" data-suffix="x">0</b><span>Hackathon wins</span></div>
+    <div class="stat reveal" style="--d:.3s"><b data-count="10" data-suffix="+">0</b><span>Protocols integrated</span></div>
+  </div>
+</div>
 
-  <section class="hero">
-    <div class="container">
-      <h1>TOASTX <span>Rust &amp; Solana developer</span></h1>
-      <p class="lead">I build things that move money on Solana, and tools that tell you why a transaction failed.</p>
-      <div class="actions">
-        <a class="btn btn--primary" href="toastx_resume.pdf">Résumé</a>
-        <a class="btn" href="https://github.com/toastx">GitHub</a>
-        <a class="btn" href="mailto:toastx.sol@gmail.com">Email</a>
-      </div>
-    </div>
-  </section>
+<div class="marquee" aria-hidden="true"><div>
+  <span>Rust</span><span>Solana</span><span>TypeScript</span><span>Anchor</span><span>Axum</span><span>Tokio</span><span>PostgreSQL</span><span>Move</span><span>Sui</span><span>Foundry</span><span>MCP</span><span>Ratatui</span>
+  <span>Rust</span><span>Solana</span><span>TypeScript</span><span>Anchor</span><span>Axum</span><span>Tokio</span><span>PostgreSQL</span><span>Move</span><span>Sui</span><span>Foundry</span><span>MCP</span><span>Ratatui</span>
+</div></div>
 
-  <section class="section" id="projects">
-    <div class="container">
-      <div class="head" data-reveal><h2>Selected work</h2></div>
-      <ol class="index">
-        <li class="lead-row" data-reveal>
-          <div class="name">
-            <span class="chip">Building now</span>
-            <h3>Panic at the Program</h3>
-            <small>Rust, Ratatui, MCP</small>
-          </div>
-          <p class="what">Explorers tell you what happened. Panic tells you why. Paste a failed Solana transaction and it decodes the instructions, checks every account, and suggests a fix, right in your terminal. It also ships an MCP server, so your AI agent can debug for you.</p>
-          <ul class="go"><li><a class="link" href="https://github.com/toastx/panic-at-the-program">GitHub</a></li></ul>
-        </li>
-        <li data-reveal>
-          <div class="name"><h3>shredr.fun</h3><small>Solana, MagicBlock</small></div>
-          <p class="what">Tempmail, but for your wallet. shredr spins up disposable burner addresses on Solana so your main wallet never touches the money trail. Built on MagicBlock ephemeral rollups to keep it fast and cheap.</p>
-          <ul class="go"><li><a class="link" href="https://shredr.fun/">Live site</a></li><li><a class="link" href="https://github.com/toastx/shredr_fun">GitHub</a></li></ul>
-        </li>
-        <li data-reveal>
-          <div class="name"><h3>Pyth WebSockets</h3><small>Rust, Tokio</small></div>
-          <p class="what">A Rust service that holds one connection to Pyth’s price feeds and fans it out to as many clients as you want. Each client only gets the feeds it asked for.</p>
-          <ul class="go"><li><a class="link" href="https://github.com/toastx/rust-pyth-websockets">GitHub</a></li></ul>
-        </li>
-        <li data-reveal>
-          <div class="name"><h3>Gaslite</h3><small>Rust, RAG, Foundry</small></div>
-          <p class="what">An AI agent that rewrites Solidity to use less gas. It pulls proven Yul tricks from a knowledge base, generates the optimized code, then keeps iterating in Foundry until the tests pass and the savings are real.</p>
-          <ul class="go"><li><a class="link" href="https://gaslite-seven.vercel.app">Live site</a></li><li><a class="link" href="https://github.com/toastx/gaslite">GitHub</a></li></ul>
-        </li>
-        <li data-reveal>
-          <div class="name"><h3>Strike</h3><small>Move, Sui, team project</small></div>
-          <p class="what">A 5x leveraged prediction market on Sui, built with a team. Borrowing, swapping and opening a position all happen in one transaction, and anyone can liquidate unhealthy positions for a reward.</p>
-          <ul class="go"><li><a class="link" href="https://www.strikeonsui.xyz/">Live site</a></li><li><a class="link" href="https://github.com/0Xsolcreator/margin-predict">GitHub</a></li></ul>
-        </li>
-        <li data-reveal>
-          <div class="name"><h3>StarkDev</h3><small>Rust, CLI</small></div>
-          <p class="what">Setting up a StarkNet dev environment used to eat an afternoon. StarkDev does it in one command. It won a Devtooling track and has 2,500+ downloads on crates.io.</p>
-          <ul class="go"><li><a class="link" href="https://crates.io/crates/starkdev">crates.io</a></li><li><a class="link" href="https://github.com/toastx/starknet-dev-setup">GitHub</a></li></ul>
-        </li>
-      </ol>
-    </div>
-  </section>
+<main class="wrap">
 
-  <section class="band" aria-label="In numbers">
-    <div class="container">
-      <ul class="figures">
-        <li data-reveal><b class="reading">500+</b><span>Users onboarded</span></li>
-        <li data-reveal style="--i:1"><b class="reading">2,500+</b><span>crates.io downloads</span></li>
-        <li data-reveal style="--i:2"><b class="reading">6x</b><span>Hackathon wins</span></li>
-        <li data-reveal style="--i:3"><b class="reading">10+</b><span>Protocols integrated</span></li>
-      </ul>
-    </div>
-  </section>
+  <section id="experience">
+    <div class="head reveal"><small>01</small><h2>Experience</h2></div>
+    <div class="timeline">
+      <div class="fill"></div>
 
-  <section class="section" id="experience" style="padding-top: var(--section-gap)">
-    <div class="container split">
-      <div class="about" data-reveal>
-        <h2>About</h2>
-        <p>Hey, I’m Toastx from India. I’ve spent the last two years shipping on Solana: a voice assistant 500+ people used to trade, a debugger for failed transactions, and six hackathon wins along the way. If you’re building something on-chain, I’d love to help.</p>
-      </div>
-      <ol class="trail" data-reveal>
-        <li>
-          <span class="when">2024 to 2026</span>
-          <h3>Sola AI<span class="role">Founder</span></h3>
-          <p>I built Sola, a voice assistant that turns plain English into Solana transactions: swaps, lending, staking, even memecoins. We hit 500+ users at launch. <a class="link" href="https://github.com/TheSolaAI/sola-application">GitHub</a></p>
-          <ul class="readings"><li>500+ users</li><li>20+ on-chain actions</li><li>90% tx success</li></ul>
-        </li>
-        <li>
-          <span class="when">2023</span>
-          <h3>Orion Innovation<span class="role">Intern</span></h3>
-          <p>Worked on a live Australian football league platform: 10 screens on the frontend, and moved a season of data from PostgreSQL to MongoDB.</p>
-        </li>
-        <li>
-          <span class="when">2021 to 2025</span>
-          <h3>VIT Chennai<span class="role">B.E. Computer Science</span></h3>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section" id="open-source" style="padding-top: var(--section-gap-l)">
-    <div class="container">
-      <div class="head" data-reveal><h2>Open source and awards</h2></div>
-      <div class="panels" data-reveal>
-        <div>
-          <h3>Open source</h3>
-          <ul class="entries">
-            <li><b>MindsDB</b> Shopify integration and a Sendinblue bug fix. <a class="link" href="https://github.com/mindsdb/mindshub/pull/7821">#7821</a> <a class="link" href="https://github.com/mindsdb/mindshub/pull/8138">#8138</a><small>Python</small></li>
-            <li><b>Rede</b> New file body types for a Rust HTTP CLI. <a class="link" href="https://github.com/kriogenia/rede/pull/65">#65</a> <a class="link" href="https://github.com/kriogenia/rede/pull/66">#66</a><small>Rust</small></li>
-          </ul>
+      <div class="job reveal">
+        <div class="row">
+          <h3>Sola AI <span class="role">— Founder</span></h3>
+          <span class="meta">2024 – 2026</span>
         </div>
-        <div id="achievements">
-          <h3>Awards and talks</h3>
-          <ul class="entries">
-            <li><b>Winner</b> Router &amp; Push Protocol track<small>Unfold 2023</small></li>
-            <li><b>Winner</b> Consumer Apps track<small>Build on Aptos 2025</small></li>
-            <li><b>Winner</b> Devtooling track, with StarkDev<small>Hackathon</small></li>
-            <li><b>Speaker</b> <em>Introduction to Solana</em> and campus workshops<small>Talks</small></li>
-          </ul>
+        <p class="one">I built Sola, a voice assistant that turns plain English into Solana transactions: swaps, lending, staking, even memecoins. We hit 500+ users at launch. <a href="https://github.com/TheSolaAI/sola-application" style="border-bottom:1px solid var(--faint)">GitHub ↗</a></p>
+        <div class="chips"><b>500+ users</b><b>20+ on-chain actions</b><b>90% tx success</b></div>
+      </div>
+
+      <div class="job reveal">
+        <div class="row">
+          <h3>Orion Innovation <span class="role">— Intern</span></h3>
+          <span class="meta">2023</span>
+        </div>
+        <p class="one">Worked on a live Australian football league platform: 10 screens on the frontend, and moved a season of data from PostgreSQL to MongoDB.</p>
+      </div>
+
+      <div class="job reveal" style="padding-bottom:0">
+        <div class="row">
+          <h3>VIT Chennai <span class="role">— B.E. Computer Science</span></h3>
+          <span class="meta">2021 – 2025</span>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="close" id="contact">
-    <div class="container" data-reveal>
-      <h2>Let’s build something.</h2>
-      <p>Available for work. Want to chat? Email is fastest, or DM me on X.</p>
-      <a class="mail link" href="mailto:toastx.sol@gmail.com">toastx.sol@gmail.com</a>
-      <ul class="elsewhere">
-        <li><a class="link" href="https://github.com/toastx">GitHub</a></li>
-        <li><a class="link" href="https://x.com/Dxddytoast">X, @Dxddytoast</a></li>
-        <li>Discord, toastx.jpeg</li>
-      </ul>
+  <section id="projects">
+    <div class="head reveal"><small>02</small><h2>Selected <em>work</em></h2></div>
+    <div class="grid">
+
+      <div class="card featured reveal">
+        <div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <span class="pill"><span class="dot"></span>Building now</span>
+          <span class="meta">Rust · Ratatui · MCP</span>
+        </div>
+        <h3>Panic at the Program</h3>
+        <p>Explorers tell you <em>what</em> happened. Panic tells you <em>why</em>. Paste a failed Solana transaction and it decodes the instructions, checks every account, and suggests a fix, right in your terminal. It also ships an MCP server, so your AI agent can debug for you.</p>
+        <div class="links"><a href="https://github.com/toastx/panic-at-the-program">GitHub ↗</a></div>
+      </div>
+
+      <div class="card reveal">
+        <span class="num">01 · Solana · MagicBlock</span>
+        <h3>shredr.fun</h3>
+        <p>Tempmail, but for your wallet. shredr spins up disposable burner addresses on Solana so your main wallet never touches the money trail. Built on MagicBlock ephemeral rollups to keep it fast and cheap.</p>
+        <div class="links"><a href="https://shredr.fun/">Live ↗</a><a href="https://github.com/toastx/shredr_fun">GitHub ↗</a></div>
+      </div>
+
+      <div class="card reveal" style="--d:.1s">
+        <span class="num">02 · Rust · Tokio</span>
+        <h3>Pyth WebSockets</h3>
+        <p>A Rust service that holds one connection to Pyth's price feeds and fans it out to as many clients as you want. Each client only gets the feeds it asked for.</p>
+        <div class="links"><a href="https://github.com/toastx/rust-pyth-websockets">GitHub ↗</a></div>
+      </div>
+
+      <div class="card reveal">
+        <span class="num">03 · Rust · RAG · Foundry</span>
+        <h3>Gaslite</h3>
+        <p>An AI agent that rewrites Solidity to use less gas. It pulls proven Yul tricks from a knowledge base, generates the optimized code, then keeps iterating in Foundry until the tests pass and the savings are real.</p>
+        <div class="links"><a href="https://gaslite-seven.vercel.app">Live ↗</a><a href="https://github.com/toastx/gaslite">GitHub ↗</a></div>
+      </div>
+
+      <div class="card reveal" style="--d:.1s">
+        <span class="num">04 · Move · Sui · Team</span>
+        <h3>Strike</h3>
+        <p>A 5x leveraged prediction market on Sui, built with a team. Borrowing, swapping and opening a position all happen in one transaction, and anyone can liquidate unhealthy positions for a reward.</p>
+        <div class="links"><a href="https://www.strikeonsui.xyz/">Live ↗</a><a href="https://github.com/0Xsolcreator/margin-predict">GitHub ↗</a></div>
+      </div>
+
+      <div class="card featured reveal" style="min-height:0">
+        <div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <span class="num">05 · Rust · CLI</span>
+          <span class="meta">2,500+ downloads</span>
+        </div>
+        <h3 style="font-size:36px">StarkDev</h3>
+        <p>Setting up a StarkNet dev environment used to eat an afternoon. StarkDev does it in one command. It won a Devtooling track and has 2,500+ downloads on crates.io.</p>
+        <div class="links"><a href="https://crates.io/crates/starkdev">crates.io ↗</a><a href="https://github.com/toastx/starknet-dev-setup">GitHub ↗</a></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="open-source">
+    <div class="head reveal"><small>03</small><h2>Open <em>source</em></h2></div>
+    <div class="rows">
+      <div class="rowx reveal"><h3>MindsDB</h3><p>Shopify integration and a Sendinblue bug fix. <a href="https://github.com/mindsdb/mindshub/pull/7821">#7821</a> <a href="https://github.com/mindsdb/mindshub/pull/8138">#8138</a></p><span class="meta">Python</span></div>
+      <div class="rowx reveal"><h3>Rede</h3><p>New file body types for a Rust HTTP CLI. <a href="https://github.com/kriogenia/rede/pull/65">#65</a> <a href="https://github.com/kriogenia/rede/pull/66">#66</a></p><span class="meta">Rust</span></div>
+    </div>
+  </section>
+
+  <section id="achievements">
+    <div class="head reveal"><small>04</small><h2>Awards &amp; <em>talks</em></h2></div>
+    <div class="rows">
+      <div class="rowx reveal"><h3>Winner</h3><p>Router &amp; Push Protocol track</p><span class="meta">Unfold 2023</span></div>
+      <div class="rowx reveal"><h3>Winner</h3><p>Consumer Apps track</p><span class="meta">Build on Aptos 2025</span></div>
+      <div class="rowx reveal"><h3>Winner</h3><p>Devtooling track, with StarkDev</p><span class="meta">Hackathon</span></div>
+      <div class="rowx reveal"><h3>Speaker</h3><p><em>Introduction to Solana</em> and campus workshops</p><span class="meta">Talks</span></div>
     </div>
   </section>
 
 </main>
 
-<footer class="foot">
-  <div class="container"><span>© 2026 Toastx</span><span>India, IST</span></div>
+<section id="contact" class="contact wrap">
+  <span class="meta reveal">05 — Want to chat? Email is fastest, or DM me on X.</span>
+  <p class="big reveal">Let's build <em>something.</em></p>
+  <a class="mail reveal" href="mailto:toastx.sol@gmail.com">toastx.sol@gmail.com ↗</a>
+  <div class="socials reveal">
+    <a href="https://github.com/toastx">GitHub</a>
+    <a href="https://x.com/Dxddytoast">X · @Dxddytoast</a>
+    <span>Discord · toastx.jpeg</span>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap meta"><span>© 2026 Toastx</span><span>India · IST</span></div>
 </footer>
 
 <script>
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
-  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // smooth inertia scroll; native scroll if Lenis fails to load or motion is reduced
+  // smooth inertia scroll (Lenis is optional; native scroll if it fails to load)
   addEventListener('DOMContentLoaded', () => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.Lenis) return;
+    if (reduce || !window.Lenis) return;
+    // lerp: lower = silkier glide; touch keeps native scrolling
     const lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, smoothWheel: true });
     (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(0);
-    document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
-      e.preventDefault(); lenis.scrollTo(a.getAttribute('href') === '#top' ? 0 : a.getAttribute('href'), { offset: -64, duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 4) });
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault(); lenis.scrollTo(a.getAttribute('href') === '#top' ? 0 : a.getAttribute('href'), { offset: -40, duration: 1.6, easing: t => 1 - Math.pow(1 - t, 4) });
     }));
   });
+
+  // reveal on scroll + count-up
+  const countUp = el => {
+    const end = +el.dataset.count, suffix = el.dataset.suffix || '', t0 = performance.now();
+    (function step(t) {
+      const p = Math.min((t - t0) / 1600, 1), v = Math.round(end * (1 - Math.pow(1 - p, 4)));
+      el.textContent = v.toLocaleString() + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  };
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(countUp);
+    io.unobserve(e.target);
+  }), { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // scroll progress, timeline fill, active nav link
+  const bar = document.querySelector('.progress'), tl = document.querySelector('.timeline'), fill = tl.querySelector('.fill');
+  const links = [...document.querySelectorAll('nav a[href^="#"]:not(.home)')];
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    const r = tl.getBoundingClientRect();
+    fill.style.transform = `scaleY(${Math.min(Math.max((innerHeight * 0.6 - r.top) / r.height, 0), 1)})`;
+    let cur = null;
+    for (const a of links) { const s = document.querySelector(a.getAttribute('href')); if (s && s.getBoundingClientRect().top < innerHeight * 0.4) cur = a; }
+    links.forEach(a => a.classList.toggle('active', a === cur));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // cursor spotlight on project cards
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px');
+  }));
 </script>
 </body>
 </html>
