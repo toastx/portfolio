@@ -1,0 +1,31 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "page",
+  "shape": "Index-led portfolio",
+  "theme": "console",
+  "axes": "dark/grotesk-sans/neutral",
+  "hero": "Banner",
+  "nav": "edge-aligned",
+  "footer": "colophon",
+  "imagery": "none",
+  "photos": 0,
+  "entry": "public/index.html",
+  "sections": [
+   "hero",
+   "index",
+   "figures",
+   "split-trail",
+   "panels",
+   "statement",
+   "footer"
+  ],
+  "signature": "the work set as an index, Panic at the Program as its lead row",
+  "waived": [
+   "23"
+  ],
+  "prompt": "portfolio for a Rust and Solana developer looking to be hired",
+  "date": "2026-12-02"
+ }
+]
